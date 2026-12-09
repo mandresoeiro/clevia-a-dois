@@ -1,0 +1,12 @@
+from django.urls import path
+from . import views
+urlpatterns=[
+    path("api/health/",views.health),
+    path("api/login/",views.login),
+    path("api/logout/",views.logout),
+    path("api/places/",views.Places.as_view()),
+    path("api/places/<uuid:pk>/",views.SinglePlace.as_view()),
+    path("api/places/<uuid:pk>/photos/",views.list_photos),
+    path("api/photos/<uuid:pk>/",views.photo_detail),
+    path("api/portrait/",views.portrait),
+]

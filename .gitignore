@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/*.sqlite3
+**/private-media/
+**/media/
+**/node_modules/
+**/.next/
+**/out/
+**/*.tsbuildinfo
+*.zip
+**/.private-media/
