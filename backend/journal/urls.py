@@ -1,6 +1,8 @@
 from django.urls import path
 from . import views
+from .first_access import first_access
 urlpatterns=[
+    path("primeiro-acesso/", first_access),
     path("api/health/",views.health),
     path("api/login/",views.login),
     path("api/logout/",views.logout),
