@@ -6,7 +6,7 @@ Um diário de viagens só para duas pessoas. Novo projeto em **Next.js + React**
 
 O painel mantém o visual editorial escolhido: sidebar à esquerda no computador, capas grandes de dois lugares e lista de passeios recentes. Toque em **Cadastrar lugar** para registrar um passeio direto. **Diário de bordo** continua em uma aba própria. Não existe um cadastro de viagens ou paradas nesta versão. No celular, abra a sidebar pelo botão **Menu**.
 
-Esta edição usa o mesmo banco da Clévia 1.1. Se a 1.1 já está instalada, não precisa de uma migração adicional para mudar o layout.
+A opção de guardar o álbum no banco usa uma migração adicional. Rode `python manage.py migrate` antes de publicar. Se você já guarda fotos em outro backend, faça a migração dos arquivos antes de mudar o modo de mídia.
 
 ## Diário de bordo
 
@@ -53,9 +53,7 @@ Abra http://localhost:3000. Para conferir a interface estática antes de publica
 | `DJANGO_ALLOWED_HOSTS` | Host do backend, sem `https://` |
 | `CLEVIA_FRONTEND_ORIGINS` | Origem exata da interface, como `https://usuario.github.io`, sem rota ou caminho |
 | `DATABASE_URL` | Conexão PostgreSQL com SSL; no Supabase, use modalidade compatível com a rede do host |
-| `PRIVATE_S3_BUCKET` | Nome do bucket **privado** dedicado |
-| `PRIVATE_S3_ENDPOINT`, `PRIVATE_S3_REGION` | Endpoint S3 e região exibidos pelo provedor |
-| `PRIVATE_S3_ACCESS_KEY`, `PRIVATE_S3_SECRET_KEY` | Credenciais do servidor, nunca do frontend |
+| `CLEVIA_MEDIA_MODE` | `database`: fotos no PostgreSQL, sem chave S3 e sem links públicos |
 
 No host Python, construa a partir da pasta `backend` com `python -m pip install -r requirements.txt`. Para iniciar, rode migrações e depois `gunicorn journal.wsgi:application --bind 0.0.0.0:$PORT`. Rode o comando `set_member` apenas em um terminal de administração confiável com acesso ao banco, depois das migrações. Não exponha senhas em variáveis públicas ou logs. Para a integração com GitHub Pages, siga [ARQUITETURA.md](ARQUITETURA.md).
 

@@ -11,6 +11,8 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("Defina DJANGO_SECRET_KEY.")
     SECRET_KEY = "dev-only-never-use-in-production"
 ALLOWED_HOSTS = [v.strip() for v in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if v.strip()]
+if os.getenv("RENDER") == "true" and os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
 INSTALLED_APPS = ["django.contrib.auth", "django.contrib.contenttypes", "corsheaders", "rest_framework", "journal"]
 MIDDLEWARE = ["django.middleware.security.SecurityMiddleware", "corsheaders.middleware.CorsMiddleware", "journal.middleware.PrivateAPIResponses", "django.middleware.common.CommonMiddleware"]
 ROOT_URLCONF = "journal.urls"
@@ -40,7 +42,12 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 SESSION_TOKEN_HOURS = 8
 MEDIA_ROOT = BASE_DIR / ".private-media"
-if os.getenv("PRIVATE_S3_BUCKET"):
+if os.getenv("CLEVIA_MEDIA_MODE") == "database":
+    STORAGES = {
+        "default": {"BACKEND": "journal.private_storage.PrivateDatabaseStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
+elif os.getenv("PRIVATE_S3_BUCKET"):
     if not DEBUG and not os.getenv("PRIVATE_S3_ENDPOINT", "").startswith("https://"):
         raise ImproperlyConfigured("PRIVATE_S3_ENDPOINT exige HTTPS em produção.")
     STORAGES = {"default": {"BACKEND":"storages.backends.s3.S3Storage", "OPTIONS":{
@@ -53,10 +60,11 @@ if os.getenv("PRIVATE_S3_BUCKET"):
         "addressing_style":"path",
     }}, "staticfiles":{"BACKEND":"django.contrib.staticfiles.storage.StaticFilesStorage"}}
 elif not DEBUG:
-    raise ImproperlyConfigured("Configure armazenamento privado persistente PRIVATE_S3_*; mídia local não é segura em hosts efêmeros.")
+    raise ImproperlyConfigured("Configure CLEVIA_MEDIA_MODE=database ou armazenamento privado persistente PRIVATE_S3_*.")
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "no-referrer"
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
+    SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
     SECURE_HSTS_SECONDS = 86400

@@ -3,13 +3,14 @@ from tempfile import TemporaryDirectory
 from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
 from django.test import override_settings
 from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APITestCase
-from .models import Member,Session
+from .models import Member, PrivateImage, Session
 
 class PrivateDiaryTests(APITestCase):
     def setUp(self):
@@ -80,3 +81,22 @@ class PrivateDiaryTests(APITestCase):
         self.assertIsNone(denied.headers.get("access-control-allow-origin"))
         self.login()
         self.assertEqual(self.client.post("/api/portrait/",{"file":SimpleUploadedFile("wrong.jpg",b"wrong")},format="multipart").status_code,400)
+
+
+@override_settings(STORAGES={
+    "default": {"BACKEND": "journal.private_storage.PrivateDatabaseStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+})
+class PrivateDatabaseMediaTests(PrivateDiaryTests):
+    def test_database_payload_and_removal(self):
+        self.assertEqual(self.login().status_code, 200)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.client.post("/api/portrait/", {"file": self.image()}, format="multipart").status_code, 204)
+        row = PrivateImage.objects.get()
+        self.assertEqual(row.size_bytes, len(row.data))
+        self.assertTrue(bytes(row.data).startswith(b"\xff\xd8"))
+        with self.assertRaises(NotImplementedError):
+            default_storage.url(row.key)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.client.delete("/api/portrait/").status_code, 204)
+        self.assertFalse(PrivateImage.objects.exists())

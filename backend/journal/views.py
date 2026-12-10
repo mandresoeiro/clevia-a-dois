@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib.auth import authenticate
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -108,8 +108,9 @@ def list_photos(request,pk):
         photo.key=default_storage.save(f"places/{place.pk}/{photo.pk}.jpg",ContentFile(jpeg))
         try:
             photo.save(force_insert=True)
-        except Exception:
-            default_storage.delete(photo.key)
+        except IntegrityError:
+            if not transaction.get_connection().needs_rollback:
+                default_storage.delete(photo.key)
             raise
     return Response(PhotoSerializer(photo).data,status=status.HTTP_201_CREATED)
 
@@ -145,7 +146,8 @@ def portrait(request):
                 transaction.on_commit(lambda: default_storage.delete(old),robust=True)
             else:
                 Portrait.objects.create(pk=1,key=key)
-        except Exception:
-            default_storage.delete(key)
+        except IntegrityError:
+            if not transaction.get_connection().needs_rollback:
+                default_storage.delete(key)
             raise
     return Response(status=204)

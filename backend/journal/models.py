@@ -41,3 +41,10 @@ class Photo(models.Model):
 class Portrait(models.Model):
     id=models.PositiveSmallIntegerField(primary_key=True,default=1,editable=False)
     key=models.CharField(max_length=160,unique=True)
+
+
+class PrivateImage(models.Model):
+    """Immutable normalized image bytes, separate from list and export queries."""
+    key = models.CharField(primary_key=True, max_length=160)
+    data = models.BinaryField(editable=False)
+    size_bytes = models.PositiveIntegerField(editable=False)
