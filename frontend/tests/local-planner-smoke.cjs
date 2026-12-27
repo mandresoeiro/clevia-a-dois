@@ -62,6 +62,14 @@ try{
   await zpage.goto(start+'#z='+packed);await zpage.getByRole('button',{name:'Abrir roteiro'}).click();
   await zpage.getByRole('heading',{name:'Roteiro compactado de teste'}).waitFor();
   assert.equal(await zpage.getByLabel('Convite e notas').inputValue(),'Exemplo fictício.');
+  const directData={...zdata,encounter:{...zdata.encounter,title:'Encontro pronto',checklist:[{group:'Organização',text:'Confirmar reserva',done:false}]}};
+  const directHash=require('node:zlib').deflateSync(JSON.stringify(directData)).toString('base64url'),directLink=start+'#abrir='+directHash;
+  await zpage.goto(directLink);
+  await zpage.getByRole('heading',{name:'Encontro pronto'}).waitFor();
+  await zpage.getByLabel('Confirmar reserva',{exact:true}).check();
+  await zpage.goto(directLink);
+  await zpage.getByRole('heading',{name:'Encontro pronto'}).waitFor();
+  assert.equal(await zpage.getByLabel('Confirmar reserva',{exact:true}).isChecked(),true);
   assert.deepEqual(errors,[]);
   console.log('OK: fluxo sem login, checklist, orçamento, persistência, compartilhamento, memória e layout móvel.');
 }finally{if(browser)await browser.close();server.closeAllConnections();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -101,7 +101,26 @@ async function decodeCompressed(value){
   let size=0,json='';
   try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>200000){await reader.cancel();throw Error('Roteiro muito grande.')}json+=decoder.decode(value,{stream:true})}json+=decoder.decode();return JSON.parse(json)}finally{reader.releaseLock()}
 }
-async function readHash(){const hash=location.hash;if(!hash.startsWith('#p=')&&!hash.startsWith('#z='))return;try{linkDraft=parseImport(hash.startsWith('#z=')?await decodeCompressed(hash.slice(3)):decode(hash.slice(3)));if(linkDraft.length!==1)throw Error('O link precisa conter um único roteiro.');text('announcement-title','Roteiro recebido: '+linkDraft[0].title);text('announcement-copy',dateLabel(linkDraft[0].scheduled_on)+(linkDraft[0].scheduled_at?' · '+linkDraft[0].scheduled_at:'')+' — salve uma cópia neste navegador.');$('announcement').hidden=false;history.replaceState(null,'',location.pathname+location.search)}catch(err){notify('Não foi possível abrir o roteiro compartilhado.',true);history.replaceState(null,'',location.pathname+location.search)}}
+async function readHash(){
+  const hash=location.hash,direct=hash.startsWith('#abrir=');
+  if(!direct&&!hash.startsWith('#p=')&&!hash.startsWith('#z='))return;
+  try{
+    const rows=parseImport(direct?await decodeCompressed(hash.slice(7)):hash.startsWith('#z=')?await decodeCompressed(hash.slice(3)):decode(hash.slice(3)));
+    if(rows.length!==1)throw Error('O link precisa conter um único roteiro.');
+    if(direct){
+      // A prepared-entry link opens immediately. Never replace a user's edited or completed plan.
+      const incoming=rows[0];
+      const existing=plans.find(x=>x.id===incoming.id||(x.title===incoming.title&&x.location===incoming.location&&x.scheduled_on===incoming.scheduled_on&&x.scheduled_at===incoming.scheduled_at));
+      const plan=existing||addImported(rows)[0];
+      if(!plan)throw Error('Não foi possível adicionar o roteiro.');
+      linkDraft=null;$('announcement').hidden=true;mode=plan.completed_at?'history':'planned';openPlan(plan.id);
+      if(existing)notify('Encontro aberto. Suas alterações foram preservadas.');
+    }else{
+      linkDraft=rows;text('announcement-title','Roteiro recebido: '+rows[0].title);text('announcement-copy',dateLabel(rows[0].scheduled_on)+(rows[0].scheduled_at?' · '+rows[0].scheduled_at:'')+' — salve uma cópia neste navegador.');$('announcement').hidden=false;
+    }
+    history.replaceState(null,'',location.pathname+location.search);
+  }catch(err){notify('Não foi possível abrir o roteiro compartilhado.',true);history.replaceState(null,'',location.pathname+location.search)}
+}
 $('new-btn').addEventListener('click',()=>openEditor());$('empty-new').addEventListener('click',()=>openEditor());$('edit-btn').addEventListener('click',()=>openEditor(activeId));$('close-editor').addEventListener('click',()=>$('editor').close());$('editor-form').addEventListener('submit',saveEditor);
 $('home-nav').addEventListener('click',()=>chooseMode('planned'));$('history-nav').addEventListener('click',()=>chooseMode('history'));$('back-btn').addEventListener('click',renderList);
 $('task-form').addEventListener('submit',e=>{e.preventDefault();const p=active();if(!p)return;const group=$('task-group').value.trim(),t=$('task-text').value.trim();if(!group||!t)return;if(p.checklist.length>=100){notify('Limite de 100 tarefas por encontro.',true);return}p.checklist.push({group,text:t,done:false});persist();renderChecklist(p);renderProgress(p);$('task-text').value='';$('task-text').focus()});
