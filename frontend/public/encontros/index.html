@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#213c33">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Nós Dois · Encontros e memórias</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./" aria-label="Nós Dois, início"><span class="mark" aria-hidden="true">n<span>&</span>d</span><span>nós dois<span class="brand-dot">.</span></span></a>
+    <nav aria-label="Navegação principal"><button class="nav current" id="home-nav" type="button">Encontros</button><button class="nav" id="history-nav" type="button">Memórias</button></nav>
+    <button class="quiet" id="backup-btn" type="button">Backup</button>
+  </header>
+  <main>
+    <section id="announcement" class="announcement" hidden aria-live="polite"><div><strong id="announcement-title"></strong><p id="announcement-copy"></p></div><div class="actions"><button id="accept-link" type="button">Abrir roteiro</button><button class="outline" id="dismiss-link" type="button">Dispensar</button></div></section>
+    <section class="intro">
+      <div><p class="kicker">O nosso caderno de encontros</p><h1 id="page-title">O tempo, a dois.</h1><p id="page-description">Planejem o próximo encontro e guardem as lembranças que merecem ficar.</p></div>
+      <button class="primary" id="new-btn" type="button">＋ Novo encontro</button>
+    </section>
+    <div class="notice" id="status" role="status" hidden></div>
+    <section id="overview" class="overview" aria-label="Resumo dos encontros">
+      <div class="stat"><span>Planejados</span><strong id="planned-count">0</strong></div>
+      <div class="stat"><span>Vividos</span><strong id="lived-count">0</strong></div>
+      <div class="stat"><span>Preparativos</span><strong id="total-progress">0%</strong></div>
+    </section>
+    <section id="list-section">
+      <div class="section-head"><h2 id="list-heading">Nossos encontros</h2><button class="text-btn" id="import-btn" type="button">Importar roteiro</button></div>
+      <div id="cards" class="cards"></div>
+      <div id="empty" class="empty"><div class="empty-icon" aria-hidden="true">♡</div><h2>Uma página em branco.</h2><p>O próximo lugar, uma boa conversa, um dia para lembrar.</p><button id="empty-new" type="button">Planejar um encontro</button></div>
+    </section>
+    <section id="detail" hidden aria-label="Encontro selecionado">
+      <div class="detail-toolbar"><button class="text-btn" id="back-btn" type="button">‹ Todos os encontros</button><div class="actions"><button class="outline" id="share-btn" type="button">Compartilhar roteiro</button><button class="outline" id="delete-btn" type="button">Excluir</button></div></div>
+      <section class="hero"><div><p class="hero-label" id="hero-state">Preparativos</p><h2 id="hero-title"></h2><p id="hero-meta"></p></div><div class="ring" id="ring" role="progressbar" aria-label="Preparação" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-value">0%</span></div></section>
+      <div class="detail-grid">
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head"><h2>O encontro</h2><button class="text-btn" id="edit-btn" type="button">Editar</button></div>
+            <dl class="facts"><div><dt>Local</dt><dd id="place-value"></dd></div><div><dt>Data</dt><dd id="date-value"></dd></div><div><dt>Horário</dt><dd id="time-value"></dd></div></dl>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Preparativos</h2><span id="progress-text" class="muted"></span></div>
+            <progress id="progress-bar" max="100" value="0" aria-label="Progresso do checklist"></progress>
+            <div id="checklist"></div>
+            <form id="task-form" class="inline-form"><label>Categoria<input id="task-group" maxlength="60" list="groups" placeholder="Organização" required></label><datalist id="groups"></datalist><label>Tarefa<input id="task-text" maxlength="220" placeholder="Adicionar tarefa" required></label><button type="submit" aria-label="Adicionar tarefa">＋</button></form>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Convite e notas</h2><span class="muted">Salvamento automático</span></div>
+            <textarea id="plan-notes" rows="6" maxlength="5000" aria-label="Convite e notas" placeholder="Uma mensagem, detalhes da reserva, horários…"></textarea>
+          </section>
+        </div>
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head"><h2>Orçamento</h2></div>
+            <div id="expenses"></div>
+            <form id="expense-form" class="inline-form expense-form"><label>Item<input id="expense-label" maxlength="120" required placeholder="Novo item"></label><label>Valor (R$)<input id="expense-price" type="number" inputmode="decimal" min="0" max="1000000" step=".01" placeholder="A confirmar"></label><button type="submit" aria-label="Adicionar item">＋</button></form>
+            <label class="service-label">Serviço estimado (%)<input id="service" type="number" inputmode="numeric" min="0" max="30" step="1"></label>
+            <div class="budget-total"><span id="total-label">Total estimado</span><strong id="total-value">R$ 0,00</strong><small id="pending-price"></small></div>
+          </section>
+          <section class="panel memory-panel">
+            <h2 id="memory-title">Depois do encontro</h2>
+            <p id="memory-help">Guardem o que realmente aconteceu, sem transformar planos em lembranças antes da hora.</p>
+            <label>O que pedimos<textarea id="memory-order" rows="2" maxlength="1000" placeholder="O que compartilharam à mesa?"></textarea></label>
+            <label>Como foi?<textarea id="memory-notes" rows="4" maxlength="5000" placeholder="O que vale lembrar?"></textarea></label>
+            <label>Voltaríamos?<select id="memory-return"><option value="">Ainda não respondemos</option><option value="yes">Sim</option><option value="maybe">Talvez</option><option value="no">Não</option></select></label>
+            <button id="complete-btn" type="button">Registrar como vivido</button>
+          </section>
+        </div>
+      </div>
+    </section>
+    <footer><span>nós dois.</span><p>Sem conta e sem servidor. Os dados ficam neste navegador. Exporte um backup para não perdê-los.</p></footer>
+  </main>
+  <dialog id="editor">
+    <form id="editor-form">
+      <div class="panel-head"><h2 id="editor-title">Novo encontro</h2><button class="icon-btn" type="button" id="close-editor" aria-label="Fechar">×</button></div>
+      <label>Nome do encontro<input required maxlength="120" id="event-title" placeholder="Um entardecer a dois"></label>
+      <label>Local<input maxlength="160" id="event-place" placeholder="Onde vamos?"></label>
+      <label>Cidade<input maxlength="100" id="event-city"></label>
+      <div class="two-cols"><label>Data<input required type="date" id="event-date"></label><label>Horário<input type="time" id="event-time"></label></div>
+      <label id="template-label" class="checkbox-label"><input type="checkbox" id="use-template" checked> Começar com um checklist sugerido</label>
+      <button type="submit">Salvar encontro</button>
+    </form>
+  </dialog>
+  <dialog id="backup-dialog">
+    <div class="panel-head"><h2>Backup e transferência</h2><button class="icon-btn" id="close-backup" type="button" aria-label="Fechar">×</button></div>
+    <p>Os arquivos de backup contêm informações pessoais. Guarde-os em um local privado. Não há sincronização automática entre celulares.</p>
+    <div class="stack"><button id="export-all" type="button">Exportar todos os encontros</button><button class="outline" id="import-all" type="button">Importar arquivo JSON</button></div>
+  </dialog>
+  <dialog id="share-dialog">
+    <div class="panel-head"><h2>Compartilhar roteiro</h2><button class="icon-btn" id="close-share" type="button" aria-label="Fechar">×</button></div>
+    <p>O link carrega uma cópia do roteiro no próprio endereço. Qualquer pessoa que receber o link poderá ler os detalhes. Envie apenas a quem deseja compartilhar.</p>
+    <label>Link para compartilhar<textarea id="share-url" readonly rows="4"></textarea></label>
+    <div class="actions"><button id="copy-link" type="button">Copiar link</button><button class="outline" id="download-plan" type="button">Baixar roteiro JSON</button></div>
+  </dialog>
+  <input type="file" accept="application/json,.json" id="import-input" hidden>
+</body>
+</html>

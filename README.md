@@ -76,3 +76,14 @@ Importe ou exporte um roteiro em JSON pelo painel. O GitHub contém apenas o
 código, nunca os arquivos de roteiro, as fotos nem as memórias reais.
 Após atualizar o backend, rode `python manage.py migrate` antes de publicar a
 nova interface. Valide as duas contas e a recusa de acesso sem autenticação.
+
+## Nós Dois — versão aberta, sem login
+
+Acesse `/encontros/` no GitHub Pages. Esta página é independente da API Django:
+todos os dados são mantidos exclusivamente no armazenamento local do navegador.
+O código publicado não contém encontros reais nem dados pessoais. Importe o roteiro
+JSON em privado ou abra um link de compartilhamento (os dados ficam no fragmento
+do endereço, não são enviados ao servidor). Quem recebe o link vê o roteiro.
+Exporte backups e importe-os em outros aparelhos; não há sincronização automática.
+O diário autenticado original permanece separado e não tem suas permissões alteradas.
+O workflow Pages publica automaticamente alterações nesta página independente.

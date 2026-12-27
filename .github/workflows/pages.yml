@@ -1,6 +1,11 @@
 name: Publicar interface da Clévia
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/public/encontros/**"
+      - ".github/workflows/pages.yml"
 permissions:
   contents: read
   pages: write
@@ -42,3 +47,4 @@ jobs:
           path: frontend/out
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
         id: deployment
+
