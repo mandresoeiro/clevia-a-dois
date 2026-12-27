@@ -1,5 +1,6 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
+import Planner from './Planner';
 const base=process.env.NEXT_PUBLIC_BASE_PATH||'';
 const api=(process.env.NEXT_PUBLIC_API_URL||'http://localhost:8000').replace(/\/$/,'');
 const kinds={beach:'Praias',restaurant:'Restaurantes',cafe:'Cafés e docerias',hotel:'Hotéis e pousadas',nature:'Natureza e trilhas',culture:'Cultura e museus',landmark:'Pontos turísticos',faith:'Igrejas e santuários',event:'Eventos e shows',other:'Outros lugares'};
@@ -54,7 +55,7 @@ async function login(e){e.preventDefault();if(!cfg)return;setBusy(true);setStatu
 const isDiary=view==='diary';const isGeo=view==='countries'||view==='cities';const field=view==='countries'?'country':'city';const groups=[...new Set(places.map(x=>x[field]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));const years=[...new Set(places.map(p=>p.visited_on?.slice(0,4)).filter(Boolean))].sort().reverse();const matching=places.filter(x=>(view==='all'||isGeo||(view==='gallery'?Boolean(x.cover_id):isDiary?hasDiary(x):x.category===view))&&(!geo||x[field]===geo)&&(!year||x.visited_on?.startsWith(year))&&normal([x.title,location(x),x.notes,x.order_summary,intention[x.return_intent],tags(x)].join(' ')).includes(normal(query)));const active=places.find(p=>p.id===album);const filtered=Boolean(query||year||geo||view!=='all');const handlePortrait=async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;setStatus('');try{const f=new FormData();f.append('file',file);await read('/api/portrait/',{method:'POST',form:f});setPortrait(p=>p+1)}catch(err){setStatus(err.message)}};
 function exportRecords(){if(!confirm('Baixar os lugares e as anotações, sem as fotos?'))return;const records=places.map(p=>Object.fromEntries(Object.keys(empty).map(k=>[k,p[k]??''])));const data={format:'clevia-registros/1',photosIncluded:false,exportedAt:new Date().toISOString(),records};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='clevia-registros.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 if(!session)return <main className="login"><div className="loginintro"><p className="eyebrow">ATLAS PARTICULAR</p><h1>O mundo<br/>que é nosso.</h1><p>Os lugares por onde passamos e as histórias que só nós dois sabemos contar.</p><span className="loginarch" aria-hidden="true"/></div><section className="logincard"><img alt="Clévia | Roteiros a Dois" src={base+'/portal.png'}/><h2>Entrar no diário</h2><p className="small">Acesso reservado às duas contas.</p><form className="form" onSubmit={login}><label>E-mail<input type="email" name="email" autoComplete="username" required/></label><label>Senha<input type="password" name="password" autoComplete="current-password" required/></label><button disabled={busy||!cfg}>{busy?'Entrando…':'Entrar'}</button><p className="small" role="status">{status}</p></form></section></main>;
-const navItems=[['overview','⌂','Visão geral'],['all','⌖','Todos os lugares'],['gallery','▧','Álbum'],['diary','≡','Diário de bordo']];
+const navItems=[['overview','⌂','Visão geral'],['planner','♡','Encontros a dois'],['all','⌖','Todos os lugares'],['gallery','▧','Álbum'],['diary','≡','Diário de bordo']];
 const browseTitle=kinds[view]||({gallery:'Álbum',diary:'Diário de bordo',countries:'Por país',cities:'Por cidade',all:'Todos os lugares'}[view]||'Nossas memórias');
 const showOverview=view==='overview';
 const featured=[...places].sort((a,b)=>Number(Boolean(b.cover_id))-Number(Boolean(a.cover_id))).slice(0,2);
@@ -79,9 +80,9 @@ return <div className="shell reference-shell">
     </aside>
     <main className="main reference-main" id="memorias">
       {status&&<p className="small reference-status" role="status">{status}</p>}
-      {showOverview ? <>
+      {view==='planner'? <Planner read={read} onMemory={load}/> : showOverview ? <>
         <header className="reference-intro"><div><p className="eyebrow">NOSSO DIÁRIO PRIVADO</p><h1>Nosso diário de passeios</h1></div>
-          <button onClick={()=>setEditor({})}>+ Cadastrar lugar</button></header>
+          <div className="actions"><button className="secondary" onClick={()=>go('planner')}>Planejar encontro</button><button onClick={()=>setEditor({})}>+ Cadastrar lugar</button></div></header>
         <section className="reference-section" aria-label="Lugares em destaque">
           <h2>Lugares em destaque</h2>
           {featured.length ? <div className="place-spotlight-grid">{featured.map(p=><button type="button" className="place-spotlight" key={p.id} onClick={()=>setAlbum(p.id)}>
@@ -119,3 +120,4 @@ return <div className="shell reference-shell">
   }}/>}
 </div>;
 }
+

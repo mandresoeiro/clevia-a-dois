@@ -48,3 +48,24 @@ class PrivateImage(models.Model):
     key = models.CharField(primary_key=True, max_length=160)
     data = models.BinaryField(editable=False)
     size_bytes = models.PositiveIntegerField(editable=False)
+
+
+
+class Encounter(models.Model):
+    """A private, shared plan that can become an existing diary memory."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=120)
+    location = models.CharField(max_length=160, blank=True)
+    city = models.CharField(max_length=100, blank=True)
+    scheduled_on = models.DateField()
+    scheduled_at = models.TimeField(null=True, blank=True)
+    checklist = models.JSONField(default=list, blank=True)
+    expenses = models.JSONField(default=list, blank=True)
+    service_percent = models.PositiveSmallIntegerField(default=0)
+    notes = models.TextField(max_length=5000, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    place = models.OneToOneField(Place, on_delete=models.SET_NULL, null=True, blank=True, related_name="encounter")
+    class Meta:
+        ordering = ["-scheduled_on", "-scheduled_at", "-created_at"]

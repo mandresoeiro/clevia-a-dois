@@ -62,3 +62,17 @@ No host Python, construa a partir da pasta `backend` com `python -m pip install 
 - No backend local: `DJANGO_DEBUG=1 python manage.py test`.
 - Na raiz do projeto: `python integration/smoke.py` com uma API local e as duas contas **de teste**. O script espera `CLEVIA_TEST_ONE_EMAIL`, `CLEVIA_TEST_ONE_PASSWORD`, `CLEVIA_TEST_TWO_EMAIL` e `CLEVIA_TEST_TWO_PASSWORD` no ambiente local. Cria e remove um passeio com uma imagem fictícia.
 - Antes de usar fotos reais na nuvem, repita o teste de privacidade com contas de teste no endereço final. O pacote não inclui senhas, fotos pessoais nem recursos já provisionados.
+
+
+## Nós Dois — Encontros a dois
+
+O novo painel **Encontros a dois** fica dentro da sessão das duas contas. Crie
+um roteiro com data, horário, local, checklist, orçamento (valores desconhecidos
+ficam em aberto), notas e convite. Salve o roteiro para que a outra conta possa
+abrir e editar. Depois de viver o encontro, registre o pedido e as impressões
+para criar uma memória no diário. A conclusão é idempotente.
+
+Importe ou exporte um roteiro em JSON pelo painel. O GitHub contém apenas o
+código, nunca os arquivos de roteiro, as fotos nem as memórias reais.
+Após atualizar o backend, rode `python manage.py migrate` antes de publicar a
+nova interface. Valide as duas contas e a recusa de acesso sem autenticação.

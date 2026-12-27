@@ -19,8 +19,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from .authentication import digest
-from .models import Member, Photo, Place, Portrait, Session
-from .serializers import LoginSerializer, PhotoSerializer, PlaceSerializer
+from .models import Member, Photo, Place, Portrait, Session, Encounter
+from .serializers import LoginSerializer, PhotoSerializer, PlaceSerializer, EncounterSerializer, EncounterCompletionSerializer
 
 Image.MAX_IMAGE_PIXELS=24_000_000
 class LoginThrottle(AnonRateThrottle):
@@ -151,3 +151,42 @@ def portrait(request):
                 default_storage.delete(key)
             raise
     return Response(status=204)
+
+
+
+# These endpoints inherit the same two-member authentication as the diary.
+
+
+class Encounters(generics.ListCreateAPIView):
+    queryset = Encounter.objects.all()
+    serializer_class = EncounterSerializer
+
+
+class SingleEncounter(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Encounter.objects.all()
+    serializer_class = EncounterSerializer
+
+
+@api_view(["POST"])
+def complete_encounter(request, pk):
+    """Record the real outing once, even if both members finish it together."""
+    with transaction.atomic():
+        encounter = get_object_or_404(Encounter.objects.select_for_update(), pk=pk)
+        if encounter.completed_at:
+            return Response(EncounterSerializer(encounter).data)
+        serializer = EncounterCompletionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        place = Place.objects.create(
+            title=(encounter.location or encounter.title)[:120],
+            city=encounter.city,
+            visited_on=encounter.scheduled_on,
+            category=data["category"],
+            order_summary=data["order_summary"],
+            notes=data["notes"],
+            return_intent=data["return_intent"],
+        )
+        encounter.place = place
+        encounter.completed_at = timezone.now()
+        encounter.save(update_fields=["place", "completed_at", "updated_at"])
+        return Response(EncounterSerializer(encounter).data)
